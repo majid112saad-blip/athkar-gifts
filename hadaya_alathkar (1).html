@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدايا الأذكار - ٣ جولات من الأجر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070b19;
+      --bg-mid: #0f172a;
+      --gold-light: #fde68a;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* خلفية النجوم المتلألئة */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 40px 70px, #fde68a, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 160px 120px, #fcd34d, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 230px 80px, #ffffff, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 280px 280px;
+      opacity: 0.45;
+      animation: twinkle 6s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.65; }
+    }
+
+    /* شاشة البداية لتفعيل الصوت */
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 25, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #start-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 28px;
+      padding: 40px 30px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 158, 11, 0.15);
+    }
+
+    .start-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .start-card h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .start-card p {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border: none;
+      padding: 15px 36px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.55);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* زر التحكم بالقرآن في الأعلى */
+    .audio-control {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--gold);
+      color: #090d16;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .audio-control:hover {
+      background: #fef3c7;
+      border-color: var(--gold-dark);
+    }
+
+    /* الحاوية الرئيسية */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      width: 100%;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .header-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 20px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      display: inline-block;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .round-badge {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #0f172a;
+      padding: 6px 22px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .main-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #090d16;
+    }
+
+    .subtitle {
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    /* مؤشر التقدم بين الجولات */
+    .progress-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .dot {
+      width: 38px;
+      height: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      transition: all 0.4s ease;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      width: 52px;
+    }
+
+    .dot.done {
+      background: #10b981;
+    }
+
+    /* شبكة الهدايا الثلاث */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .gifts-grid {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+        margin-inline: auto;
+      }
+    }
+
+    .gift-card {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 24px;
+      padding: 32px 20px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .gift-card:hover:not(.locked):not(.opened) {
+      transform: translateY(-10px) scale(1.03);
+      border-color: var(--gold);
+      box-shadow: 0 20px 45px rgba(245, 158, 11, 0.25);
+    }
+
+    /* صندوق الهدية */
+    .gift-box-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .gift-card:nth-child(2) .gift-box-wrapper { animation-delay: 0.4s; }
+    .gift-card:nth-child(3) .gift-box-wrapper { animation-delay: 0.8s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .gift-emoji {
+      font-size: 76px;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+      transition: transform 0.5s ease;
+    }
+
+    .gift-card:hover:not(.locked):not(.opened) .gift-emoji {
+      animation: shake 0.6s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    .gift-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .gift-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* حالة القفل للصندوقين الآخرين */
+    .gift-card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+      transform: scale(0.96);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    .gift-card.locked .gift-box-wrapper {
+      animation: none;
+    }
+
+    /* حالة الفتح */
+    .gift-card.opened {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(30, 41, 59, 0.95));
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.35);
+      cursor: default;
+      transform: scale(1.04);
+    }
+
+    .dhikr-reveal {
+      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .dhikr-text {
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 15px rgba(245, 158, 11, 0.5);
+    }
+
+    .dhikr-repeat {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* زر الجولة التالية */
+    .next-round-area {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* شاشة الاحتفال النهائية الكبرى */
+    #celebration-screen {
+      display: none;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 32px;
+      padding: 44px 28px;
+      max-width: 650px;
+      width: 100%;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 60px rgba(245, 158, 11, 0.3);
+      animation: popIn 0.7s ease forwards;
+      position: relative;
+      z-index: 20;
+    }
+
+    .celebration-crown {
+      font-size: 72px;
+      margin-bottom: 12px;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .celebration-title {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+      text-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+    }
+
+    .celebration-sub {
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1.7;
+      margin-bottom: 26px;
+    }
+
+    .summary-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 28px;
+      text-align: right;
+    }
+
+    .summary-box h3 {
+      color: var(--gold);
+      font-size: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'Amiri', serif;
+      font-size: 21px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-round {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      color: var(--gold-light);
+      background: rgba(245, 158, 11, 0.15);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* كانفاس التأثيرات والاحتفالات */
+    #effects-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+  <canvas id="effects-canvas"></canvas>
+
+  <!-- صوت قرآن هادئ في الخلفية (سورة الإخلاص بصوت الشيخ مشاري العفاسي - رابط مباشر موثوق) -->
+  <audio id="quran-audio" loop preload="auto">
+    <source src="https://server8.mp3quran.net/afs/112.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- زر التحكم بالصوت -->
+  <button class="audio-control" id="audio-toggle" onclick="toggleQuran()">
+    <span id="audio-icon">🔊</span>
+    <span id="audio-label">صوت القرآن: يعمل</span>
+  </button>
+
+  <!-- شاشة البداية -->
+  <div id="start-overlay">
+    <div class="start-card">
+      <div class="start-icon">🎁</div>
+      <h1>هدايا الأذكار والأجر</h1>
+      <p>
+        أمامك <strong>٣ جولات</strong>، في كل جولة ٣ صناديق هدايا.<br>
+        يُسمح لك بفتح <strong>صندوق واحد فقط</strong> في كل جولة لتكسب الذكر والأجر مع تلاوة قرآنية هادئة في الخلفية.
+      </p>
+      <button class="btn-primary" onclick="startExperience()">ابدأ الآن واكسب الأجر ✨</button>
+    </div>
+  </div>
+
+  <!-- شاشة اللعب الرئيسية -->
+  <div class="container" id="game-container">
+    <div class="header-box">
+      <div class="round-badge" id="round-badge">الجولة ١ من ٣</div>
+      <h2 class="main-title">اختر هدية واحدة فقط من الصناديق الثلاثة</h2>
+      <p class="subtitle" id="round-instruction">اضغط على الصندوق الذي يميل إليه قلبك لترى ما بداخله</p>
+    </div>
+
+    <div class="progress-dots">
+      <div class="dot active" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+      <div class="dot" id="dot-3"></div>
+    </div>
+
+    <div class="gifts-grid" id="gifts-grid"></div>
+
+    <div class="next-round-area" id="next-round-area"></div>
+  </div>
+
+  <!-- شاشة الاحتفال الكبرى -->
+  <div id="celebration-screen">
+    <div class="celebration-crown">🎉✨</div>
+    <h1 class="celebration-title">مبروووك جاك أجر وجانا بعد!</h1>
+    <p class="celebration-sub">
+      تقبّل الله منك هذا الذكر الطيب، وجعله في ميزان حسناتك وحسنات من نشر هذا الخير.
+    </p>
+
+    <div class="summary-box">
+      <h3>✨ حصاد أذكارك في الجولات الثلاث ✨</h3>
+      <div id="summary-list"></div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-primary" onclick="shareSite()">شارك الموقع وانشر الأجر 🤍</button>
+      <button class="btn-secondary" onclick="restartGame()">العب مرة أخرى 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // بيانات الجولات والأذكار
+    const roundsData = [
+      [
+        { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", repeat: "ردّدها ٣ مرات" },
+        { text: "سُبْحَانَ اللَّهِ الْعَظِيمِ", repeat: "ردّدها ٣ مرات" },
+        { text: "سُبْحَانَ اللَّهِ", repeat: "ردّدها ٣ مرات" }
+      ],
+      [
+        { text: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", repeat: "ردّدها ٣ مرات" },
+        { text: "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا", repeat: "ردّدها ٣ مرات" },
+        { text: "الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ", repeat: "ردّدها ٣ مرات" }
+      ],
+      [
+        { text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ", repeat: "ردّدها ٣ مرات" },
+        { text: "اللَّهُ أَكْبَرُ كَبِيرًا", repeat: "ردّدها ٣ مرات" },
+        { text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", repeat: "ردّدها ٣ مرات" }
+      ]
+    ];
+
+    const boxColors = ["🎁", "🎀", "🎁"];
+    let currentRound = 0;
+    let roundOpened = false;
+    let chosenDhikrs = [];
+    let isQuranPlaying = false;
+
+    const quranAudio = document.getElementById("quran-audio");
+    const audioIcon = document.getElementById("audio-icon");
+    const audioLabel = document.getElementById("audio-label");
+
+    // نظام المؤثرات الصوتية عبر Web Audio API (لا يحتاج ملفات خارجية)
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // صوت رنين سحري ناعم عند فتح الصندوق
+    function playGiftOpenSound() {
+      initAudioCtx();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + i * 0.08 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.08 + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.08);
+        osc.stop(audioCtx.currentTime + i * 0.08 + 0.7);
+      });
+    }
+
+    // صوت احتفال كبير في النهاية
+    function playCelebrationSound() {
+      initAudioCtx();
+      const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      chord.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.1);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + i * 0.1 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.1 + 1.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.1);
+        osc.stop(audioCtx.currentTime + i * 0.1 + 1.5);
+      });
+    }
+
+    // بدء التجربة وتشغيل القرآن بصوت خفيف
+    function startExperience() {
+      initAudioCtx();
+      document.getElementById("start-overlay").classList.add("hidden");
+      quranAudio.volume = 0.16; // صوت قرآن خفيف وهادئ في الخلفية
+      quranAudio.play().then(() => {
+        isQuranPlaying = true;
+        updateAudioUI();
+      }).catch(() => {
+        isQuranPlaying = false;
+        updateAudioUI();
+      });
+      renderRound();
+    }
+
+    function toggleQuran() {
+      if (isQuranPlaying) {
+        quranAudio.pause();
+        isQuranPlaying = false;
+      } else {
+        quranAudio.volume = 0.16;
+        quranAudio.play();
+        isQuranPlaying = true;
+      }
+      updateAudioUI();
+    }
+
+    function updateAudioUI() {
+      if (isQuranPlaying) {
+        audioIcon.textContent = "🔊";
+        audioLabel.textContent = "صوت القرآن: يعمل";
+      } else {
+        audioIcon.textContent = "🔇";
+        audioLabel.textContent = "صوت القرآن: مكتوم";
+      }
+    }
+
+    // رسم صناديق الجولة الحالية
+    function renderRound() {
+      roundOpened = false;
+      const arabicNums = ["١", "٢", "٣"];
+      document.getElementById("round-badge").textContent = `الجولة ${arabicNums[currentRound]} من ٣`;
+      document.getElementById("round-instruction").textContent = "اضغط على صندوق واحد فقط لترى هديتك من الذكر";
+      document.getElementById("next-round-area").innerHTML = "";
+
+      // تحديث نقاط التقدم
+      for (let i = 0; i < 3; i++) {
+        const dot = document.getElementById(`dot-${i + 1}`);
+        dot.classList.remove("active", "done");
+        if (i < currentRound) dot.classList.add("done");
+        if (i === currentRound) dot.classList.add("active");
+      }
+
+      const grid = document.getElementById("gifts-grid");
+      grid.innerHTML = "";
+
+      const currentGifts = roundsData[currentRound];
+      currentGifts.forEach((gift, idx) => {
+        const card = document.createElement("div");
+        card.className = "gift-card";
+        card.id = `gift-${idx}`;
+        card.innerHTML = `
+          <div class="gift-box-wrapper">
+            <div class="gift-emoji">${boxColors[idx]}</div>
+          </div>
+          <div class="gift-label">الهدية ${arabicNums[idx]}</div>
+          <div class="gift-hint">اضغط لفتح الصندوق</div>
+        `;
+        card.onclick = (e) => openGift(idx, e);
+        grid.appendChild(card);
+      });
+    }
+
+    // فتح صندوق واحد فقط وقفل البقية
+    function openGift(selectedIndex, event) {
+      if (roundOpened) return;
+      roundOpened = true;
+
+      playGiftOpenSound();
+
+      // إطلاق تأثير بصري عند مكان الضغط
+      const rect = document.getElementById(`gift-${selectedIndex}`).getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 45);
+
+      const currentGifts = roundsData[currentRound];
+      const selectedDhikr = currentGifts[selectedIndex];
+      chosenDhikrs.push({ round: currentRound + 1, text: selectedDhikr.text });
+
+      // تحديث شكل البطاقات الثلاث
+      for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`gift-${i}`);
+        if (i === selectedIndex) {
+          card.classList.add("opened");
+          card.innerHTML = `
+            <div class="dhikr-reveal">
+              <div style="font-size: 36px; margin-bottom: 8px;">✨</div>
+              <div class="dhikr-text">${selectedDhikr.text}</div>
+              <div class="dhikr-repeat">${selectedDhikr.repeat}</div>
+            </div>
+          `;
+        } else {
+          card.classList.add("locked");
+          card.querySelector(".gift-hint").textContent = "تم اختيار هديتك لهذه الجولة 🔒";
+        }
+      }
+
+      document.getElementById("round-instruction").textContent = "ما شاء الله! ردّد الذكر بقلبك ولسانك ثم أكمل";
+
+      // إظهار زر الانتقال أو زر الاحتفال النهائي
+      const nextArea = document.getElementById("next-round-area");
+      if (currentRound < 2) {
+        nextArea.innerHTML = `
+          <button class="btn-primary" onclick="nextRound()">انتقل للجولة التالية ✨</button>
+        `;
+      } else {
+        nextArea.innerHTML = `
+          <button class="btn-primary" onclick="showFinalCelebration()">استلم جائزتك الكبرى 🎉</button>
+        `;
+      }
+    }
+
+    function nextRound() {
+      currentRound++;
+      renderRound();
+    }
+
+    // شاشة الاحتفال النهائية الكبرى
+    function showFinalCelebration() {
+      document.getElementById("game-container").style.display = "none";
+      const celebScreen = document.getElementById("celebration-screen");
+      celebScreen.style.display = "block";
+
+      playCelebrationSound();
+
+      // تعبئة ملخص الأذكار المختارة
+      const arabicNums = ["الجولة الأولى", "الجولة الثانية", "الجولة الثالثة"];
+      const summaryList = document.getElementById("summary-list");
+      summaryList.innerHTML = chosenDhikrs.map((item, idx) => `
+        <div class="summary-item">
+          <span>${item.text}</span>
+          <span class="summary-round">${arabicNums[idx]}</span>
+        </div>
+      `).join("");
+
+      // إطلاق احتفالية ضخمة من الجزيئات والألعاب النارية
+      launchMegaCelebration();
+    }
+
+    function restartGame() {
+      currentRound = 0;
+      chosenDhikrs = [];
+      document.getElementById("celebration-screen").style.display = "none";
+      document.getElementById("game-container").style.display = "block";
+      renderRound();
+    }
+
+    function shareSite() {
+      const shareText = "جرب موقع هدايا الأذكار! ٣ جولات تفتح فيها هدايا وتكسب أجر التسبيح والذكر 🎁✨";
+      if (navigator.share) {
+        navigator.share({
+          title: "هدايا الأذكار",
+          text: shareText,
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(shareText + " " + window.location.href);
+        alert("تم نسخ رسالة المشاركة! انشرها واكسب الأجر 🤍");
+      }
+    }
+
+    // نظام التأثيرات البصرية (النجوم والقلوب والقصاصات الذهبية)
+    const canvas = document.getElementById("effects-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnParticles(x, y, count) {
+      const colors = ["#fde68a", "#f59e0b", "#10b981", "#ffffff", "#fb7185", "#38bdf8"];
+      const shapes = ["star", "circle", "heart"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 7;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 5 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          alpha: 1,
+          gravity: 0.12,
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+    }
+
+    function launchMegaCelebration() {
+      const w = canvas.width;
+      const h = canvas.height;
+      spawnParticles(w * 0.25, h * 0.4, 70);
+      spawnParticles(w * 0.75, h * 0.4, 70);
+      setTimeout(() => spawnParticles(w * 0.5, h * 0.3, 90), 300);
+      setTimeout(() => spawnParticles(w * 0.2, h * 0.6, 60), 650);
+      setTimeout(() => spawnParticles(w * 0.8, h * 0.6, 60), 950);
+    }
+
+    function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+      let rot = (Math.PI / 2) * 3;
+      let x = cx;
+      let y = cy;
+      let step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.012;
+        p.rotation += p.vRot;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+
+        if (p.shape === "star") {
+          drawStar(0, 0, 5, p.size, p.size / 2);
+        } else if (p.shape === "heart") {
+          ctx.font = `${p.size * 2}px serif`;
+          ctx.fillText("💛", -p.size, p.size / 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+  </script>
+</body>
+</html>
